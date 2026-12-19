@@ -1,31 +1,28 @@
 ﻿import { useState, useRef } from 'react';
-import { motion } from 'framer-motion';
 import emailjs from '@emailjs/browser';
-import { FiMail, FiPhone, FiGithub, FiLinkedin, FiDownload, FiSend, FiMapPin } from 'react-icons/fi';
+import { FiSend, FiCheck, FiDownload } from 'react-icons/fi';
+import Reveal from '../Reveal/Reveal';
 import './Contact.css';
 
-const contactInfo = [
-  { icon: FiMail, label: 'Email', value: 'thotayashwanth86@gmail.com', href: 'https://mail.google.com/mail/?view=cm&fs=1&to=thotayashwanth86@gmail.com' },
-  
-  { icon: FiMapPin, label: 'Location', value: 'Pune, Maharashtra', href: 'https://maps.app.goo.gl/mfRoTZjgyesXU5Z38' },
-  { icon: FiGithub, label: 'GitHub', value: 'github.com/yashwanth-thota-07', href: 'https://github.com/yashwanth-thota-07' },
-  { icon: FiLinkedin, label: 'LinkedIn', value: 'linkedin.com/in/yashwanth-thota-aba68a388', href: 'https://linkedin.com/in/yashwanth-thota-aba68a388' },
+const contactRows = [
+  { label: 'Email', value: 'thotayashwanth86@gmail.com', href: 'mailto:thotayashwanth86@gmail.com' },
+  { label: 'LinkedIn', value: 'yashwanth-thota', href: 'https://linkedin.com/in/yashwanth-thota-aba68a388' },
+  { label: 'GitHub', value: 'yashwanth-thota-07', href: 'https://github.com/yashwanth-thota-07' },
+  { label: 'Location', value: 'Pune, Maharashtra', href: 'https://maps.app.goo.gl/mfRoTZjgyesXU5Z38' },
 ];
 
+const empty = { name: '', email: '', subject: '', message: '' };
+
 export default function Contact() {
-  const [formData, setFormData] = useState({ name: '', email: '', subject: '', message: '' });
-  const [focused, setFocused] = useState(null);
-  const [submitted, setSubmitted] = useState(false);
-  const [sending, setSending] = useState(false);
-  const formRef = useRef();
+  const [form, setForm] = useState(empty);
+  const [status, setStatus] = useState('idle'); // idle | sending | sent | error
+  const formRef = useRef(null);
 
-  const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
+  const onChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
-  const handleSubmit = async (e) => {
+  const onSubmit = async (e) => {
     e.preventDefault();
-    setSending(true);
+    setStatus('sending');
     try {
       await emailjs.sendForm(
         import.meta.env.VITE_EMAILJS_SERVICE_ID,
@@ -33,160 +30,76 @@ export default function Contact() {
         formRef.current,
         import.meta.env.VITE_EMAILJS_PUBLIC_KEY
       );
-      setSubmitted(true);
-      setFormData({ name: '', email: '', subject: '', message: '' });
-      setTimeout(() => setSubmitted(false), 3000);
+      setStatus('sent');
+      setForm(empty);
+      setTimeout(() => setStatus('idle'), 4000);
     } catch (error) {
       console.error('Failed to send email:', error);
-      alert('Failed to send message. Please try again later.');
-    } finally {
-      setSending(false);
+      setStatus('error');
     }
   };
 
   return (
-    <section id="contact" className="contact section">
+    <section id="contact" className="section contact">
       <div className="container">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          viewport={{ once: true }}
-        >
-          <h2 className="section__title">Get In Touch</h2>
-          <p className="section__subtitle">Have a project in mind or want to connect? I'd love to hear from you.</p>
-        </motion.div>
+        <Reveal className="card contact__card">
+          <div className="contact__info">
+            <p className="section-label">06 — Contact</p>
+            <h2 className="section-title">Have a project or role in mind?</h2>
 
-        <div className="contact__grid">
-          <motion.div
-            className="contact__info"
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            viewport={{ once: true }}
-          >
-            <div className="contact__info-cards">
-              {contactInfo.map((info, i) => {
-                const Icon = info.icon;
-                const Wrapper = info.href ? 'a' : 'div';
-                return (
-                  <motion.div
-                    key={info.label}
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.1 * i }}
-                    viewport={{ once: true }}
+            <ul className="contact__rows">
+              {contactRows.map((r) => (
+                <li key={r.label}>
+                  <a
+                    href={r.href}
+                    className="contact__row"
+                    {...(r.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                   >
-                    <Wrapper
-                      className="contact__info-card glass-card"
-                      {...(info.href ? { href: info.href, target: '_blank', rel: 'noopener noreferrer' } : {})}
-                    >
-                      <div className="contact__info-icon">
-                        <Icon size={20} />
-                      </div>
-                      <div>
-                        <span className="contact__info-label">{info.label}</span>
-                        <span className="contact__info-value">{info.value}</span>
-                      </div>
-                    </Wrapper>
-                  </motion.div>
-                );
-              })}
-            </div>
+                    <span className="contact__row-label">{r.label}</span>
+                    <span className="contact__row-value">{r.value}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
 
-            <a href="/resume.pdf" className="contact__resume-btn" download>
-              <FiDownload size={18} />
-              <span>Download Resume</span>
+            <a href="/resume.pdf" download className="btn btn--light contact__resume">
+              <FiDownload size={16} aria-hidden="true" /> Download resume
             </a>
-          </motion.div>
+          </div>
 
-          <motion.form
-            ref={formRef}
-            className="contact__form glass-card"
-            onSubmit={handleSubmit}
-            initial={{ opacity: 0, x: 30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.6, delay: 0.3 }}
-            viewport={{ once: true }}
-          >
-            <div className="contact__form-row">
-              <div className={`contact__field ${focused === 'name' || formData.name ? 'contact__field--active' : ''}`}>
-                <input
-                  type="text"
-                  name="name"
-                  value={formData.name}
-                  onChange={handleChange}
-                  onFocus={() => setFocused('name')}
-                  onBlur={() => setFocused(null)}
-                  required
-                  autoComplete="name"
-                />
-                <label>Your Name</label>
-                <div className="contact__field-line" />
-              </div>
-              <div className={`contact__field ${focused === 'email' || formData.email ? 'contact__field--active' : ''}`}>
-                <input
-                  type="email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  onFocus={() => setFocused('email')}
-                  onBlur={() => setFocused(null)}
-                  required
-                  autoComplete="email"
-                />
-                <label>Your Email</label>
-                <div className="contact__field-line" />
-              </div>
+          <form ref={formRef} className="contact__form" onSubmit={onSubmit}>
+            <div className="contact__pair">
+              <label className="contact__field">
+                Name
+                <input name="name" type="text" placeholder="Your name" value={form.name} onChange={onChange} required autoComplete="name" />
+              </label>
+              <label className="contact__field">
+                Email
+                <input name="email" type="email" placeholder="you@example.com" value={form.email} onChange={onChange} required autoComplete="email" />
+              </label>
             </div>
+            <label className="contact__field">
+              Subject
+              <input name="subject" type="text" placeholder="What’s it about?" value={form.subject} onChange={onChange} required />
+            </label>
+            <label className="contact__field">
+              Message
+              <textarea name="message" rows="5" placeholder="Tell me a little about it…" value={form.message} onChange={onChange} required />
+            </label>
 
-            <div className={`contact__field ${focused === 'subject' || formData.subject ? 'contact__field--active' : ''}`}>
-              <input
-                type="text"
-                name="subject"
-                value={formData.subject}
-                onChange={handleChange}
-                onFocus={() => setFocused('subject')}
-                onBlur={() => setFocused(null)}
-              />
-              <label>Subject</label>
-              <div className="contact__field-line" />
+            <div className="contact__submit-row">
+              <button type="submit" className="btn btn--dark" disabled={status === 'sending'}>
+                {status === 'sending' && 'Sending…'}
+                {status === 'sent' && (<><FiCheck size={16} aria-hidden="true" /> Sent</>)}
+                {(status === 'idle' || status === 'error') && (<>Send message <FiSend size={15} aria-hidden="true" /></>)}
+              </button>
+              <p className="contact__status" role="status" aria-live="polite">
+                {status === 'sent' && 'Thanks! I’ll get back to you soon.'}
+                {status === 'error' && 'Couldn’t send right now — please email me directly.'}
+              </p>
             </div>
-
-            <div className={`contact__field contact__field--textarea ${focused === 'message' || formData.message ? 'contact__field--active' : ''}`}>
-              <textarea
-                name="message"
-                rows="5"
-                value={formData.message}
-                onChange={handleChange}
-                onFocus={() => setFocused('message')}
-                onBlur={() => setFocused(null)}
-                required
-              />
-              <label>Your Message</label>
-              <div className="contact__field-line" />
-            </div>
-
-            <motion.button
-              type="submit"
-              className={`contact__submit ${submitted ? 'contact__submit--sent' : ''}`}
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-              disabled={sending}
-            >
-              {sending ? (
-                <span>Sending...</span>
-              ) : submitted ? (
-                <span>Message Sent!</span>
-              ) : (
-                <>
-                  <FiSend size={18} />
-                  <span>Send Message</span>
-                </>
-              )}
-            </motion.button>
-          </motion.form>
-        </div>
+          </form>
+        </Reveal>
       </div>
     </section>
   );
