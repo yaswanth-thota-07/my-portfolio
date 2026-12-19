@@ -10,14 +10,10 @@ import Contact from './components/Contact/Contact';
 import Footer from './components/Footer/Footer';
 import BackToTop from './components/BackToTop/BackToTop';
 
-import FloatingElements from './components/FloatingElements/FloatingElements';
-
 function App() {
   return (
     <>
       <BackgroundVideo />
-      
-      <FloatingElements />
       <Navbar />
       <main>
         <Hero />

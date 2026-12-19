@@ -1,176 +1,73 @@
-﻿import { motion } from 'framer-motion';
-import { FiExternalLink, FiTarget } from 'react-icons/fi';
-import { SiLeetcode, SiHackerrank, SiCodeforces } from 'react-icons/si';
+﻿import { FiArrowUpRight } from 'react-icons/fi';
 import { useCounter } from '../../hooks/useAnimations';
+import Reveal, { SectionHead } from '../Reveal/Reveal';
 import mernImg from '../../assets/MERN.png';
 import nodejsImg from '../../assets/Nodejs.png';
 import problemSolvingImg from '../../assets/Problem Solving.png';
 import './CodingProfiles.css';
 
 const profiles = [
-  {
-    platform: 'Total Problems',
-    icon: FiTarget,
-    stat: '200+',
-    statValue: 200,
-    suffix: '+',
-    label: 'Problems Solved',
-    description: 'Across LeetCode, Codeforces, HackerRank and more',
-    color: '#6C63FF',
-    link: null,
-    bgGradient: 'linear-gradient(135deg, rgba(108, 99, 255, 0.12), rgba(108, 99, 255, 0.02))',
-  },
-  {
-    platform: 'LeetCode',
-    icon: SiLeetcode,
-    stat: '100+',
-    statValue: 100,
-    suffix: '+',
-    label: 'Problems Solved',
-    description: 'Solving algorithmic challenges and mastering data structures',
-    color: '#FFA116',
-    link: 'https://leetcode.com/u/sMeZuEGhO5/',
-    bgGradient: 'linear-gradient(135deg, rgba(255, 161, 22, 0.12), rgba(255, 161, 22, 0.02))',
-  },
-  {
-    platform: 'Codeforces',
-    icon: SiCodeforces,
-    stat: '980',
-    statValue: 980,
-    suffix: '',
-    label: 'Rating',
-    description: 'Competitive programming and contest participation',
-    color: '#0066FF',
-    link: 'https://codeforces.com/profile/yashtheog',
-    bgGradient: 'linear-gradient(135deg, rgba(0, 102, 255, 0.12), rgba(0, 102, 255, 0.02))',
-  },
-  {
-    platform: 'HackerRank',
-    icon: SiHackerrank,
-    stat: '6',
-    statValue: 6,
-    suffix: '\u2605',
-    label: 'Star Rating',
-    description: 'Achieved 6-star rating in problem solving',
-    color: '#00A651',
-    link: 'https://hackerrank.com/profile/edukondalu1522',
-    bgGradient: 'linear-gradient(135deg, rgba(0, 166, 81, 0.12), rgba(0, 166, 81, 0.02))',
-  }
+  { name: 'All platforms', value: 200, suffix: '+', label: 'Problems solved', color: '#6750e6', link: null },
+  { name: 'LeetCode', value: 100, suffix: '+', label: 'Problems solved', color: '#E89A12', link: 'https://leetcode.com/u/sMeZuEGhO5/' },
+  { name: 'Codeforces', value: 980, suffix: '', label: 'Contest rating', color: '#1F6FEB', link: 'https://codeforces.com/profile/yashtheog' },
+  { name: 'HackerRank', value: 6, suffix: '★', label: 'Problem solving', color: '#1f9d55', link: 'https://hackerrank.com/profile/edukondalu1522' },
 ];
-
-function ProfileCard({ profile, index }) {
-  const [ref, count] = useCounter(profile.statValue, 2000);
-  const Icon = profile.icon;
-
-  return (
-    <motion.div
-      ref={ref}
-      className="profiles__card glass-card"
-      initial={{ opacity: 0, y: 40 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6, delay: index * 0.15 }}
-      viewport={{ once: true }}
-      whileHover={{ y: -10, transition: { duration: 0.3 } }}
-      style={{ background: profile.bgGradient }}
-    >
-      <div className="profiles__card-glow" style={{ background: `${profile.color}15` }} />
-
-      <div className="profiles__card-header">
-        <div className="profiles__card-icon" style={{ color: profile.color }}>
-          <Icon size={32} />
-        </div>
-        {profile.link && (
-          <a
-            href={profile.link}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="profiles__card-link"
-            style={{ color: profile.color }}
-            aria-label={`Visit ${profile.platform}`}
-          >
-            <FiExternalLink size={18} />
-          </a>
-        )}
-      </div>
-
-      <h3 className="profiles__card-platform">{profile.platform}</h3>
-
-      <div className="profiles__card-stat" style={{ color: profile.color }}>
-        <span className="profiles__card-number">{count}</span>
-        <span className="profiles__card-suffix">{profile.suffix}</span>
-      </div>
-
-      <p className="profiles__card-label">{profile.label}</p>
-      <p className="profiles__card-desc">{profile.description}</p>
-
-      <div className="profiles__card-bar">
-        <motion.div
-          className="profiles__card-bar-fill"
-          style={{ background: profile.color }}
-          initial={{ width: 0 }}
-          whileInView={{ width: '100%' }}
-          transition={{ duration: 1.5, delay: 0.3 + index * 0.1 }}
-          viewport={{ once: true }}
-        />
-      </div>
-    </motion.div>
-  );
-}
 
 const certificates = [
   { title: 'MERN Full Stack', image: mernImg },
-  { title: 'Node JS', image: nodejsImg },
-  { title: 'Problem Solving', image: problemSolvingImg },
+  { title: 'Node.js', image: nodejsImg },
+  { title: 'Problem Solving (HackerRank)', image: problemSolvingImg },
 ];
+
+function ProfileCard({ p }) {
+  const [ref, count] = useCounter(p.value, 1600);
+  const Tag = p.link ? 'a' : 'div';
+  const linkProps = p.link
+    ? { href: p.link, target: '_blank', rel: 'noopener noreferrer', 'aria-label': `${p.name} profile` }
+    : {};
+
+  return (
+    <Tag ref={ref} className="card profile" {...linkProps}>
+      <div className="profile__head">
+        <span className="profile__name">{p.name}</span>
+        {p.link ? (
+          <FiArrowUpRight size={16} className="profile__arrow" aria-hidden="true" />
+        ) : (
+          <span className="profile__dot" style={{ background: p.color }} aria-hidden="true" />
+        )}
+      </div>
+      <div className="profile__stat">
+        {count}
+        {p.suffix}
+      </div>
+      <div className="profile__label">{p.label}</div>
+      <div className="profile__bar" style={{ background: p.color }} aria-hidden="true" />
+    </Tag>
+  );
+}
 
 export default function CodingProfiles() {
   return (
-    <section id="profiles" className="profiles section">
+    <section id="profiles" className="section">
       <div className="container">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          viewport={{ once: true }}
-        >
-          <h2 className="section__title">Coding Profiles</h2>
-          <p className="section__subtitle">My competitive programming journey and problem-solving stats.</p>
-        </motion.div>
+        <SectionHead index="04" label="Coding profiles" title="Problem solving, by the numbers." spaced />
 
         <div className="profiles__grid">
-          {profiles.map((profile, i) => (
-            <ProfileCard key={profile.platform} profile={profile} index={i} />
+          {profiles.map((p, i) => (
+            <Reveal key={p.name} delay={i * 0.08}>
+              <ProfileCard p={p} />
+            </Reveal>
           ))}
         </div>
 
-        <motion.div
-          className="certificates"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          viewport={{ once: true }}
-        >
-          <h3 className="certificates__title">My Certificates</h3>
-          <p className="certificates__subtitle">Professional certifications showcasing my expertise in various technologies.</p>
-          <div className="certificates__grid">
-            {certificates.map((cert, i) => (
-              <motion.div
-                className="certificates__card glass-card"
-                key={i}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: i * 0.15 }}
-                viewport={{ once: true }}
-                whileHover={{ y: -8 }}
-              >
-                <div className="certificates__card-image">
-                  <img src={cert.image} alt={cert.title} className="certificates__card-img" />
-                </div>
-                <h4 className="certificates__card-name">{cert.title}</h4>
-              </motion.div>
-            ))}
-          </div>
-        </motion.div>
+        <Reveal delay={0.1} className="certs">
+          <span className="certs__title">Certificates:</span>
+          {certificates.map((c) => (
+            <a key={c.title} href={c.image} target="_blank" rel="noopener noreferrer" className="certs__chip">
+              {c.title}
+            </a>
+          ))}
+        </Reveal>
       </div>
     </section>
   );

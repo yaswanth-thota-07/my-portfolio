@@ -1,125 +1,91 @@
-﻿import { motion } from 'framer-motion';
+﻿import { motion, useReducedMotion } from 'framer-motion';
 import { FiGithub, FiLinkedin, FiMail, FiDownload, FiArrowRight } from 'react-icons/fi';
 import { useTypingEffect } from '../../hooks/useAnimations';
-import profileImage from '../../assets/profile.jpg';
+import profileImage from '../../assets/profile-night.jpg';
 import './Hero.css';
 
 const roles = ['Full Stack Developer', 'Problem Solver', 'MERN Stack Enthusiast', 'Lifelong Learner'];
 
-const riseVariants = {
-  hidden: { opacity: 0, filter: 'blur(16px)', y: 30 },
-  visible: (delay) => ({
-    opacity: 1,
-    filter: 'blur(0)',
-    y: 0,
-    transition: { duration: 1, delay, ease: [0.2, 0.7, 0.2, 1] },
-  }),
-};
+const socials = [
+  { href: 'https://github.com/yashwanth-thota-07', label: 'GitHub', icon: FiGithub },
+  { href: 'https://linkedin.com/in/yashwanth-thota-aba68a388', label: 'LinkedIn', icon: FiLinkedin },
+  { href: 'mailto:thotayashwanth86@gmail.com', label: 'Email', icon: FiMail },
+];
 
 export default function Hero() {
-  const typedText = useTypingEffect(roles, 80, 40, 2000);
+  const reduce = useReducedMotion();
+  const typed = useTypingEffect(roles, 70, 35, 1800);
+
+  const rise = (delay) => ({
+    initial: reduce ? false : { opacity: 0, y: 28, filter: 'blur(10px)' },
+    animate: { opacity: 1, y: 0, filter: 'blur(0px)' },
+    transition: { duration: 0.9, delay, ease: [0.2, 0.7, 0.2, 1] },
+  });
 
   return (
     <section id="home" className="hero">
-      <div className="hero__container">
+      <div className="container hero__grid">
         <div className="hero__content">
-          <motion.p
-            className="hero__greeting"
-            custom={0.3}
-            initial="hidden"
-            animate="visible"
-            variants={riseVariants}
-          >
-            Hello, I'm
-          </motion.p>
-
-          <motion.h1
-            className="hero__name"
-            custom={0.38}
-            initial="hidden"
-            animate="visible"
-            variants={riseVariants}
-          >
-            <span className="hero__name-first">Yashwanth</span>
-            <span className="hero__name-last">Thota</span>
+          <motion.h1 className="hero__name" {...rise(0.1)}>
+            Yashwanth
+            <span>Thota</span>
           </motion.h1>
 
-          <motion.div
-            className="hero__role"
-            custom={0.49}
-            initial="hidden"
-            animate="visible"
-            variants={riseVariants}
-          >
-            <span className="hero__role-prefix">I'm a     </span>
-            <span className="hero__role-typed">         Full Stack Developer</span>
-            <span className="hero__role-cursor"></span>
-          </motion.div>
-
-          <motion.p
-            className="hero__description"
-            custom={0.49}
-            initial="hidden"
-            animate="visible"
-            variants={riseVariants}
-          >
-            Second Year B Tech IT student at Army Institute of Technology, Pune.
-            Passionate about building Backend web applications and
-            solving DSA problems through clean, efficient code.
+          <motion.p className="hero__role" {...rise(0.22)}>
+            <span aria-hidden="true">&gt; </span>
+            <span className="sr-only">Full Stack Developer</span>
+            <span aria-hidden="true">{reduce ? roles[0] : typed}</span>
+            <span className="hero__cursor" aria-hidden="true" />
           </motion.p>
 
-          <motion.div
-            className="hero__actions"
-            custom={0.6}
-            initial="hidden"
-            animate="visible"
-            variants={riseVariants}
-          >
-            <a href="#projects" className="hero__btn hero__btn--primary">
-              <span>View Projects</span>
-              <FiArrowRight size={16} className="hero__btn-arrow" />
+          <motion.p className="hero__desc" {...rise(0.32)}>
+            Second-year B.Tech IT student at Army Institute of Technology, Pune. I build
+            backend-heavy web apps with the MERN stack and sharpen my problem solving
+            through DSA and Codeforces contests.
+          </motion.p>
+
+          <motion.div className="hero__actions" {...rise(0.42)}>
+            <a href="#projects" className="btn btn--dark">
+              View projects <FiArrowRight className="btn__arrow" size={16} aria-hidden="true" />
             </a>
-            <a href="/resume.pdf" download className="hero__btn hero__btn--secondary">
-              <FiDownload size={16} />
-              <span>Download Resume</span>
+            <a href="/resume.pdf" download className="btn btn--light">
+              <FiDownload size={16} aria-hidden="true" /> Resume
             </a>
           </motion.div>
 
-          <motion.div
-            className="hero__socials"
-            custom={0.6}
-            initial="hidden"
-            animate="visible"
-            variants={riseVariants}
-          >
-            <a href="https://github.com/yashwanth-thota-07" target="_blank" rel="noopener noreferrer" className="hero__social hero__social--github" aria-label="GitHub">
-              <FiGithub size={18} />
-            </a>
-            <a href="https://linkedin.com/in/yashwanth-thota-aba68a388" target="_blank" rel="noopener noreferrer" className="hero__social hero__social--linkedin" aria-label="LinkedIn">
-              <FiLinkedin size={18} />
-            </a>
-            <a href="mailto:edukondalu1522@gmail.com" className="hero__social hero__social--gmail" aria-label="Email">
-              <FiMail size={18} />
-            </a>
-            <a href="/resume.pdf" className="hero__social hero__social--download" aria-label="Download Resume">
-              <FiDownload size={18} />
-            </a>
+          <motion.div className="hero__socials" {...rise(0.5)}>
+            {socials.map(({ href, label, icon: Icon }) => (
+              <a
+                key={label}
+                href={href}
+                className="hero__social"
+                aria-label={label}
+                {...(href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+              >
+                <Icon size={18} aria-hidden="true" />
+              </a>
+            ))}
           </motion.div>
         </div>
 
         <motion.div
-          className="hero__image-wrapper"
-          custom={0.38}
-          initial="hidden"
-          animate="visible"
-          variants={riseVariants}
+          className="hero__photo"
+          initial={reduce ? false : { opacity: 0, y: 30, scale: 0.97 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 1, delay: 0.25, ease: [0.2, 0.7, 0.2, 1] }}
         >
-          <div className="hero__image-container">
-            <img src={profileImage} alt="Yashwanth Thota" className="hero__image" />
+          <div className="hero__glow" aria-hidden="true" />
+          <div className="hero__frame">
+            <div className="hero__frame-inner">
+              <img src={profileImage} alt="Yashwanth Thota" className="hero__img" width="870" height="1087" />
+              <div className="hero__shade" aria-hidden="true" />
+            </div>
+          </div>
+          <div className="hero__tag">
+            <span className="hero__tag-dot" aria-hidden="true" />
+            AIT Pune · B.Tech IT
           </div>
         </motion.div>
-
-       
       </div>
     </section>
   );

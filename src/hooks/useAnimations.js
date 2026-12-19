@@ -50,6 +50,10 @@ export function useCounter(end, duration = 2000, startOnVisible = true) {
 
   useEffect(() => {
     if (!started) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setCount(end);
+      return;
+    }
     let startTime = null;
     const step = (timestamp) => {
       if (!startTime) startTime = timestamp;
